@@ -39,6 +39,14 @@ public class TaskService {
         return task.toResponse();
     }
 
+    public void delete(Long id) {
+        Task task = taskRepository.findById(id);
+        if(task == null){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "카드를 찾을 수 없습니다. id= " + id);
+        }
+        taskRepository.delete(task);
+    }
+
     public TaskResponse create(TaskCreateRequest request) {
         Task task = taskRepository.save(request.title(), "TODO");
         return task.toResponse();

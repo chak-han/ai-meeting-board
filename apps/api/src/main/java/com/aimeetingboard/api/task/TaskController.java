@@ -23,9 +23,15 @@ public class TaskController {
     public TaskResponse findById(@PathVariable Long id){
         return taskService.findById(id);
     }
+
     @PatchMapping("/api/tasks/{id}/status")
     public TaskResponse move(@PathVariable Long id, @Valid @RequestBody TaskMoveRequest request){
         return taskService.move(id, request);
+    }
+
+    @DeleteMapping("/api/tasks/{id}")
+    public void deleteById(@PathVariable Long id){
+        taskService.delete(id);
     }
 
     @PostMapping("/api/tasks")

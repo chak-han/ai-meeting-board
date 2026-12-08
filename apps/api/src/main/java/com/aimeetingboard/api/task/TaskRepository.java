@@ -28,6 +28,10 @@ public class TaskRepository {
         return null;
     }
 
+    public void delete(Task task) {
+        tasks.remove(task);
+    }
+
     public Task save(String title, String status) {
         Task task = new Task(nextId, title, status);
         nextId++;
