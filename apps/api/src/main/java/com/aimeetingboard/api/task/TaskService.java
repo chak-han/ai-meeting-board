@@ -2,14 +2,25 @@ package com.aimeetingboard.api.task;
 
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
 public class TaskService {
-    public List<TaskResponse> findAll(){
-        return List.of(
-                new TaskResponse(1L, "회의록 정리", "TODO"),
-                new TaskResponse(2L, "API 명세서 작성", "DONE")
-        );
+    private final TaskRepository taskRepository;
+
+    public TaskService(TaskRepository taskRepository) {
+        this.taskRepository = taskRepository;
+    }
+    public List<TaskResponse> findAll() {
+        List<TaskResponse> responses = new ArrayList<>();
+        for(Task task : taskRepository.findAll()){
+            responses.add(task.toResponse());
+        }
+        return responses;
+    }
+    public TaskResponse create(TaskCreateRequest request) {
+        Task task = taskRepository.save(request.title(), "TODO");
+        return task.toResponse();
     }
 }
