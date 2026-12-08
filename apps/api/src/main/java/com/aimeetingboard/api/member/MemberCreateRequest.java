@@ -1,4 +1,6 @@
 package com.aimeetingboard.api.member;
 
-public record MemberCreateRequest(String name) {
+import jakarta.validation.constraints.NotBlank;
+
+public record MemberCreateRequest(@NotBlank String name) {
 }
