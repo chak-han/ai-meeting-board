@@ -19,6 +19,15 @@ public class TaskRepository {
         return tasks;
     }
 
+    public Task findById(Long id){
+        for(Task task : tasks){
+            if(task.getId().equals(id)){
+                return task;
+            }
+        }
+        return null;
+    }
+
     public Task save(String title, String status) {
         Task task = new Task(nextId, title, status);
         nextId++;

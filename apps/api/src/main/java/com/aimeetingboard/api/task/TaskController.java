@@ -1,10 +1,7 @@
 package com.aimeetingboard.api.task;
 
 
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -20,6 +17,16 @@ public class TaskController {
     public List<TaskResponse> findAll(){
         return taskService.findAll();
     }
+
+    @GetMapping("/api/tasks/{id}")
+    public TaskResponse findById(@PathVariable Long id){
+        return taskService.findById(id);
+    }
+    @PatchMapping("/api/tasks/{id}/status")
+    public TaskResponse move(@PathVariable Long id, @RequestBody TaskMoveRequest request){
+        return taskService.move(id, request);
+    }
+
     @PostMapping("/api/tasks")
     public TaskResponse create(@RequestBody TaskCreateRequest request) {
         return taskService.create(request);
