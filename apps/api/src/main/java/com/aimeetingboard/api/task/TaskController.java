@@ -1,6 +1,7 @@
 package com.aimeetingboard.api.task;
 
 
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -28,7 +29,7 @@ public class TaskController {
     }
 
     @PostMapping("/api/tasks")
-    public TaskResponse create(@RequestBody TaskCreateRequest request) {
+    public TaskResponse create(@Valid @RequestBody TaskCreateRequest request) {
         return taskService.create(request);
     }
 }

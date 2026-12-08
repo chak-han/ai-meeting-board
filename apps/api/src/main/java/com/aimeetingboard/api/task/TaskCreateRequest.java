@@ -1,4 +1,6 @@
 package com.aimeetingboard.api.task;
 
-public record TaskCreateRequest(String title) {
+import jakarta.validation.constraints.NotBlank;
+
+public record TaskCreateRequest(@NotBlank String title) {
 }
