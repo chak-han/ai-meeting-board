@@ -1,4 +1,6 @@
 package com.aimeetingboard.api.task;
 
-public record TaskMoveRequest(String status) {
+import jakarta.validation.constraints.NotBlank;
+
+public record TaskMoveRequest(@NotBlank String status) {
 }

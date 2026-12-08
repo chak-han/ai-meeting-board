@@ -24,7 +24,7 @@ public class TaskController {
         return taskService.findById(id);
     }
     @PatchMapping("/api/tasks/{id}/status")
-    public TaskResponse move(@PathVariable Long id, @RequestBody TaskMoveRequest request){
+    public TaskResponse move(@PathVariable Long id, @Valid @RequestBody TaskMoveRequest request){
         return taskService.move(id, request);
     }
 
