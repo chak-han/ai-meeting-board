@@ -2,6 +2,8 @@ package com.aimeetingboard.api.task;
 
 
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -17,5 +19,9 @@ public class TaskController {
     @GetMapping("/api/tasks")
     public List<TaskResponse> findAll(){
         return taskService.findAll();
+    }
+    @PostMapping("/api/tasks")
+    public TaskResponse create(@RequestBody TaskCreateRequest request) {
+        return taskService.create(request);
     }
 }

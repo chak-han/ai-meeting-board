@@ -1,6 +1,8 @@
 package com.aimeetingboard.api.member;
 
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -16,5 +18,10 @@ public class MemberController {
     @GetMapping("/api/members")
     public List<MemberResponse> findAll(){
         return memberService.findAll();
+    }
+
+    @PostMapping("/api/members")
+    public MemberResponse create(@RequestBody MemberCreateRequest request) {
+        return memberService.create(request);
     }
 }
