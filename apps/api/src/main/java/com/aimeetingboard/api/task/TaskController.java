@@ -2,6 +2,8 @@ package com.aimeetingboard.api.task;
 
 
 import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -24,17 +26,24 @@ public class TaskController {
         return taskService.findById(id);
     }
 
+    @PatchMapping("/api/tasks/{id}")
+    public TaskResponse update(@PathVariable Long id, @Valid @RequestBody TaskUpdateRequest request){
+        return taskService.update(id, request);
+    }
+
     @PatchMapping("/api/tasks/{id}/status")
     public TaskResponse move(@PathVariable Long id, @Valid @RequestBody TaskMoveRequest request){
         return taskService.move(id, request);
     }
 
     @DeleteMapping("/api/tasks/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteById(@PathVariable Long id){
         taskService.delete(id);
     }
 
     @PostMapping("/api/tasks")
+    @ResponseStatus(HttpStatus.CREATED)
     public TaskResponse create(@Valid @RequestBody TaskCreateRequest request) {
         return taskService.create(request);
     }
