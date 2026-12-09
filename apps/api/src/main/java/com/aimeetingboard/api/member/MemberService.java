@@ -17,7 +17,7 @@ public class MemberService {
 
     public List<MemberResponse> findAll(){
         List<MemberResponse> responses = new ArrayList<>();
-        for(Member member : memberRepository.findAll()){
+        for(Member member : memberRepository.findAllByOrderByIdAsc()){
             responses.add(member.toResponse());
         }
         return responses;

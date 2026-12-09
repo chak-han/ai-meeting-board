@@ -17,7 +17,7 @@ public class TaskService {
     }
     public List<TaskResponse> findAll() {
         List<TaskResponse> responses = new ArrayList<>();
-        for(Task task : taskRepository.findAll()){
+        for(Task task : taskRepository.findAllByOrderByIdAsc()){
             responses.add(task.toResponse());
         }
         return responses;
