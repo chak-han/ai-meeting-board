@@ -30,12 +30,14 @@ public class TaskService {
     public TaskResponse update(Long id, TaskUpdateRequest request) {
         Task task = findTaskOrThrow(id);
         task.changeTitle(request.title());
+        taskRepository.save(task);
         return task.toResponse();
     }
 
     public TaskResponse move(Long id, TaskMoveRequest request){
         Task task = findTaskOrThrow(id);
         task.moveTo(request.status());
+        taskRepository.save(task);
         return task.toResponse();
     }
 
@@ -45,15 +47,13 @@ public class TaskService {
     }
 
     public TaskResponse create(TaskCreateRequest request) {
-        Task task = taskRepository.save(request.title(), "TODO");
+        Task task = taskRepository.save(new Task(request.title(), "TODO"));
         return task.toResponse();
     }
 
     private Task findTaskOrThrow(Long id){
-        Task task = taskRepository.findById(id);
-        if(task == null){
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "카드를 찾을 수 없습니다. id=" + id);
-        }
-        return task;
+        return taskRepository
+                .findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "카드를 찾을 수 없습니다. id=" + id));
     }
 }

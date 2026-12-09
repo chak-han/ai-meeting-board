@@ -14,8 +14,7 @@ public class Task {
     private String title;
     private String status;
 
-    public Task(Long id, String title, String status) {
-        this.id = id;
+    public Task(String title, String status) {
         this.title = title;
         this.status = status;
     }
