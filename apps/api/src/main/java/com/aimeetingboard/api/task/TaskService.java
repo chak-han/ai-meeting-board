@@ -23,41 +23,37 @@ public class TaskService {
     }
 
     public TaskResponse findById(Long id) {
-        Task task = taskRepository.findById(id);
-        if(task == null){
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "카드를 찾을 수 없습니다. id=" + id);
-        }
+        Task task = findTaskOrThrow(id);
         return task.toResponse();
     }
 
     public TaskResponse update(Long id, TaskUpdateRequest request) {
-        Task task = taskRepository.findById(id);
-        if(task == null){
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "카드를 찾을 수 없습니다. id=" + id);
-        }
+        Task task = findTaskOrThrow(id);
         task.changeTitle(request.title());
         return task.toResponse();
     }
 
     public TaskResponse move(Long id, TaskMoveRequest request){
-        Task task = taskRepository.findById(id);
-        if(task == null){
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "카드를 찾을 수 없습니다. id= " + id);
-        }
+        Task task = findTaskOrThrow(id);
         task.moveTo(request.status());
         return task.toResponse();
     }
 
     public void delete(Long id) {
-        Task task = taskRepository.findById(id);
-        if(task == null){
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "카드를 찾을 수 없습니다. id= " + id);
-        }
+        Task task = findTaskOrThrow(id);
         taskRepository.delete(task);
     }
 
     public TaskResponse create(TaskCreateRequest request) {
         Task task = taskRepository.save(request.title(), "TODO");
         return task.toResponse();
+    }
+
+    private Task findTaskOrThrow(Long id){
+        Task task = taskRepository.findById(id);
+        if(task == null){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "카드를 찾을 수 없습니다. id=" + id);
+        }
+        return task;
     }
 }
