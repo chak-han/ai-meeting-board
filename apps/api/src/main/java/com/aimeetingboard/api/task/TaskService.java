@@ -2,6 +2,7 @@ package com.aimeetingboard.api.task;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
@@ -27,25 +28,26 @@ public class TaskService {
         return task.toResponse();
     }
 
+    @Transactional
     public TaskResponse update(Long id, TaskUpdateRequest request) {
         Task task = findTaskOrThrow(id);
         task.changeTitle(request.title());
-        taskRepository.save(task);
         return task.toResponse();
     }
 
+    @Transactional
     public TaskResponse move(Long id, TaskMoveRequest request){
         Task task = findTaskOrThrow(id);
         task.moveTo(request.status());
-        taskRepository.save(task);
         return task.toResponse();
     }
 
+    @Transactional
     public void delete(Long id) {
         Task task = findTaskOrThrow(id);
         taskRepository.delete(task);
     }
-
+    @Transactional
     public TaskResponse create(TaskCreateRequest request) {
         Task task = taskRepository.save(new Task(request.title(), "TODO"));
         return task.toResponse();
