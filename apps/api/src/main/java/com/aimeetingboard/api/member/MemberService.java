@@ -1,6 +1,7 @@
 package com.aimeetingboard.api.member;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,8 +22,9 @@ public class MemberService {
         }
         return responses;
     }
+    @Transactional
     public MemberResponse create(MemberCreateRequest request) {
-        Member member = memberRepository.save(request.name(), "MEMBER");
+        Member member = memberRepository.save(new Member(request.name(), "MEMBER"));
         return member.toResponse();
     }
 }
