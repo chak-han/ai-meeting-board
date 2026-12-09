@@ -2,7 +2,7 @@ package com.aimeetingboard.api.task;
 
 public class Task {
     private final  Long id;
-    private final String title;
+    private String title;
     private String status;
 
     public Task(Long id, String title, String status) {
@@ -14,6 +14,11 @@ public class Task {
     public Long getId() {
         return id;
     }
+
+    public void changeTitle(String newTitle){
+        title = newTitle;
+    }
+
     public void moveTo(String newStatus){
         status = newStatus;
     }

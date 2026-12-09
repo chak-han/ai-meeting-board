@@ -2,6 +2,7 @@ package com.aimeetingboard.api.task;
 
 
 import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,6 +24,11 @@ public class TaskController {
     @GetMapping("/api/tasks/{id}")
     public TaskResponse findById(@PathVariable Long id){
         return taskService.findById(id);
+    }
+
+    @PatchMapping("/api/tasks/{id}")
+    public TaskResponse update(@PathVariable Long id, @Valid @RequestBody TaskUpdateRequest request){
+        return taskService.update(id, request);
     }
 
     @PatchMapping("/api/tasks/{id}/status")
