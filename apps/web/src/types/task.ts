@@ -3,3 +3,4 @@ export type Task = {
   title: string;
   status: string;
 };
+export const STATUSES = ["TODO", "DOING", "DONE"];
