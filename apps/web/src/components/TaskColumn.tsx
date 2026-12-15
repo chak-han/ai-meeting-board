@@ -13,13 +13,22 @@ export default function TaskColumn({
   onMoved,
 }: TaskColumnProps) {
   async function handleMove(id: number, nextStatus: string) {
-    const res = await fetch(`/api/tasks/${id}/status`, {
-      method: "PATCH",
-      headers: { "Content-type": "application/json" },
-      body: JSON.stringify({ status: nextStatus }),
-    });
-    const moved: Task = await res.json();
-    onMoved(moved);
+    try {
+      const res = await fetch(`/api/tasks/${id}/status`, {
+        method: "PATCH",
+        headers: { "Content-type": "application/json" },
+        body: JSON.stringify({ status: nextStatus }),
+      });
+      if (!res.ok) {
+        alert(`카드를 옮기지 못했습니다. (${res.status})`);
+        return;
+      }
+      const moved: Task = await res.json();
+      onMoved(moved);
+    } catch (error) {
+      console.error(error);
+      alert("서버에 연결할 수 없습니다. 네트워크를 확인해 주세요.");
+    }
   }
 
   function handleDragStart(e: DragEvent<HTMLLIElement>, id: number) {
