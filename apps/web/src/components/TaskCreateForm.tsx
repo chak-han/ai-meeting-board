@@ -13,15 +13,23 @@ export default function TaskCreateForm({ onCreated }: TaskCreateFormProps) {
     if (title.trim() === "") {
       return;
     }
-
-    const res = await fetch("/api/tasks", {
-      method: "POST",
-      headers: { "Content-type": "application/json" },
-      body: JSON.stringify({ title }),
-    });
-    const created: Task = await res.json();
-    onCreated(created);
-    setTitle("");
+    try {
+      const res = await fetch("/api/tasks", {
+        method: "POST",
+        headers: { "Content-type": "application/json" },
+        body: JSON.stringify({ title }),
+      });
+      if (!res.ok) {
+        alert(`카드를 만들지 못했습니다. (${res.status})`);
+        return;
+      }
+      const created: Task = await res.json();
+      onCreated(created);
+      setTitle("");
+    } catch (error) {
+      console.error(error);
+      alert("서버에 연결할 수 없습니다. 네트워크를 확인해 주세요.");
+    }
   }
 
   return (
