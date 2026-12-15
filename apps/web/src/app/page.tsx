@@ -36,6 +36,10 @@ export default function Home() {
     );
   }
 
+  function handleDeleted(id: number) {
+    setTasks((prev) => prev.filter((task) => task.id !== id));
+  }
+
   return (
     <main className="p-8">
       <h1 className="text-2xl font-bold">칸반 보드</h1>
@@ -47,6 +51,7 @@ export default function Home() {
             status={status}
             tasks={tasks.filter((task) => task.status === status)}
             onMoved={handleMoved}
+            onDelete={handleDeleted}
           />
         ))}
       </div>
