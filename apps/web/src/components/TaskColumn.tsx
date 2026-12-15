@@ -18,6 +18,10 @@ export default function TaskColumn({
       headers: { "Content-type": "application/json" },
       body: JSON.stringify({ status: nextStatus }),
     });
+    if (!res.ok) {
+      alert(`카드를 옮기지 못했습니다. (${res.status})`);
+      return;
+    }
     const moved: Task = await res.json();
     onMoved(moved);
   }
