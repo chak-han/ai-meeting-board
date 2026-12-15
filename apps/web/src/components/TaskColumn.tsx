@@ -1,4 +1,5 @@
 import { STATUSES, type Task } from "@/types/task";
+import { type DragEvent } from "react";
 
 type TaskColumnProps = {
   status: string;
@@ -21,6 +22,11 @@ export default function TaskColumn({
     onMoved(moved);
   }
 
+  function handleDragStart(e: DragEvent<HTMLElement>, id: number) {
+    e.dataTransfer.setData("text/plain", String(id));
+    console.log(`드래그 시작 : ${id}`);
+  }
+
   return (
     <section className="rounded-md bg-zinc-100 p-4 text-zinc-900">
       <h2 className="font-semibold">
@@ -28,7 +34,12 @@ export default function TaskColumn({
       </h2>
       <ul className="mt-2 space-y-2">
         {tasks.map((task) => (
-          <li key={task.id} className="rounded-md bg-white p-3 shadow-sm">
+          <li
+            key={task.id}
+            draggable
+            onDragStart={(e) => handleDragStart(e, task.id)}
+            className="cursor-grab rounded-md bg-white p-3 shadow-sm"
+          >
             <p>{task.title}</p>
             <div className="mt-2 flex gap-1">
               {STATUSES.filter((s) => s !== task.status).map((s) => (
