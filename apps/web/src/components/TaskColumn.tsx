@@ -22,13 +22,25 @@ export default function TaskColumn({
     onMoved(moved);
   }
 
-  function handleDragStart(e: DragEvent<HTMLElement>, id: number) {
+  function handleDragStart(e: DragEvent<HTMLLIElement>, id: number) {
     e.dataTransfer.setData("text/plain", String(id));
     console.log(`드래그 시작 : ${id}`);
   }
 
+  function handleDragOver(e: DragEvent<HTMLElement>) {
+    e.preventDefault();
+  }
+  function handleDrop(e: DragEvent<HTMLElement>) {
+    const id = e.dataTransfer.getData("text/plain");
+    console.log(`놓음: ${id}번 카드 → ${status}`);
+  }
+
   return (
-    <section className="rounded-md bg-zinc-100 p-4 text-zinc-900">
+    <section
+      onDragOver={handleDragOver}
+      onDrop={handleDrop}
+      className="rounded-md bg-zinc-100 p-4 text-zinc-900"
+    >
       <h2 className="font-semibold">
         {status} ({tasks.length})
       </h2>
