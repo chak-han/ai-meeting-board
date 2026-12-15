@@ -51,7 +51,7 @@ export default function Home() {
             status={status}
             tasks={tasks.filter((task) => task.status === status)}
             onMoved={handleMoved}
-            onDelete={handleDeleted}
+            onDeleted={handleDeleted}
           />
         ))}
       </div>

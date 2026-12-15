@@ -5,14 +5,14 @@ type TaskColumnProps = {
   status: string;
   tasks: Task[];
   onMoved: (task: Task) => void;
-  onDelete: (id: number) => void;
+  onDeleted: (id: number) => void;
 };
 
 export default function TaskColumn({
   status,
   tasks,
   onMoved,
-  onDelete,
+  onDeleted,
 }: TaskColumnProps) {
   async function handleMove(id: number, nextStatus: string) {
     try {
@@ -33,14 +33,17 @@ export default function TaskColumn({
     }
   }
 
-  async function handleDelete(id: number) {
+  async function handleDelete(id: number, title: string) {
+    if (!confirm(`"${title}" 카드를 삭제할까요?`)) {
+      return;
+    }
     try {
       const res = await fetch(`/api/tasks/${id}`, { method: "DELETE" });
       if (!res.ok) {
         alert(`카드를 삭제하지 못했습니다. (${res.status})`);
         return;
       }
-      onDelete(id);
+      onDeleted(id);
     } catch (error) {
       console.error(error);
       alert("서버에 연결할 수 없습니다. 네트워크를 확인하세요.");
@@ -88,7 +91,7 @@ export default function TaskColumn({
                 </button>
               ))}
               <button
-                onClick={() => handleDelete(task.id)}
+                onClick={() => handleDelete(task.id, task.title)}
                 className="ml-auto rounded bg-red-100 px-2 py-1 text-xs text-red-700"
               >
                 삭제
