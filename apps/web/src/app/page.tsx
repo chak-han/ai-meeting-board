@@ -9,9 +9,21 @@ export default function Home() {
   const [tasks, setTasks] = useState<Task[]>([]);
 
   useEffect(() => {
-    fetch("/api/tasks")
-      .then((response) => response.json())
-      .then((data: Task[]) => setTasks(data));
+    async function loadTask() {
+      try {
+        const res = await fetch("/api/tasks");
+        if (!res.ok) {
+          alert(`카드 목록을 불러오지 못했습니다. (${res.status})`);
+          return;
+        }
+        const data: Task[] = await res.json();
+        setTasks(data);
+      } catch (error) {
+        console.error(error);
+        alert("서버에 연결할 수 없습니다. 네트워크를 확인해 주세요.");
+      }
+    }
+    loadTask();
   }, []);
 
   function handleCreate(task: Task) {
