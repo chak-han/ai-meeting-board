@@ -24,7 +24,6 @@ export default function TaskColumn({
 
   function handleDragStart(e: DragEvent<HTMLLIElement>, id: number) {
     e.dataTransfer.setData("text/plain", String(id));
-    console.log(`드래그 시작 : ${id}`);
   }
 
   function handleDragOver(e: DragEvent<HTMLElement>) {
@@ -32,7 +31,7 @@ export default function TaskColumn({
   }
   function handleDrop(e: DragEvent<HTMLElement>) {
     const id = e.dataTransfer.getData("text/plain");
-    console.log(`놓음: ${id}번 카드 → ${status}`);
+    handleMove(Number(id), status);
   }
 
   return (
