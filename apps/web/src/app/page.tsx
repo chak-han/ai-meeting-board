@@ -3,7 +3,7 @@
 import TaskColumn from "@/components/TaskColumn";
 import TaskCreateForm from "@/components/TaskCreateForm";
 import { type Task, STATUSES } from "@/types/task";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 async function fetchTasks(): Promise<Task[]> {
   const res = await fetch("/api/tasks");
@@ -14,13 +14,24 @@ async function fetchTasks(): Promise<Task[]> {
 }
 
 export default function Home() {
-  const { data, isPending, isError, error, refetch } = useQuery({
+  const queryClient = useQueryClient();
+  const { data, isPending, isError, error } = useQuery({
     queryKey: ["tasks"],
     queryFn: fetchTasks,
   });
 
-  function handleChanged() {
-    refetch();
+  function handleCreated(task: Task) {
+    queryClient.setQueryData<Task[]>(["tasks"], (prev = []) => [...prev, task]);
+  }
+  function handleMoved(moved: Task) {
+    queryClient.setQueryData<Task[]>(["tasks"], (prev = []) =>
+      prev.map((task) => (task.id === moved.id ? moved : task)),
+    );
+  }
+  function handleDeleted(id: number) {
+    queryClient.setQueryData<Task[]>(["tasks"], (prev = []) =>
+      prev.filter((task) => task.id !== id),
+    );
   }
 
   if (isPending) {
@@ -33,15 +44,15 @@ export default function Home() {
   return (
     <main className="p-8">
       <h1 className="text-2xl font-bold">칸반 보드</h1>
-      <TaskCreateForm onCreated={handleChanged} />
+      <TaskCreateForm onCreated={handleCreated} />
       <div className="mt-6 grid grid-cols-3 gap-4">
         {STATUSES.map((status) => (
           <TaskColumn
             key={status}
             status={status}
             tasks={data.filter((task) => task.status === status)}
-            onMoved={handleChanged}
-            onDeleted={handleChanged}
+            onMoved={handleMoved}
+            onDeleted={handleDeleted}
           />
         ))}
       </div>
