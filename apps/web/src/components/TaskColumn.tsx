@@ -1,11 +1,12 @@
 import { STATUSES, type Task } from "@/types/task";
-import { type DragEvent } from "react";
+import { SubmitEvent, useState, type DragEvent } from "react";
 
 type TaskColumnProps = {
   status: string;
   tasks: Task[];
   onMoved: (task: Task) => void;
   onDeleted: (id: number) => void;
+  onEdited: (task: Task) => void;
 };
 
 export default function TaskColumn({
@@ -13,7 +14,44 @@ export default function TaskColumn({
   tasks,
   onMoved,
   onDeleted,
+  onEdited,
 }: TaskColumnProps) {
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [draft, setDraft] = useState("");
+
+  function startEdit(task: Task) {
+    setEditingId(task.id);
+    setDraft(task.title);
+  }
+
+  function cancelEdit() {
+    setEditingId(null);
+  }
+
+  async function handleEdit(e: SubmitEvent<HTMLFormElement>, id: number) {
+    e.preventDefault();
+    if (draft.trim() === "") {
+      return;
+    }
+    try {
+      const res = await fetch(`/api/tasks/${id}`, {
+        method: "PATCH",
+        headers: { "Content-type": "application/json" },
+        body: JSON.stringify({ title: draft }),
+      });
+      if (!res.ok) {
+        alert(`카드 제목을 바꾸지 못했습니다. (${res.status})`);
+        return;
+      }
+      const edited: Task = await res.json();
+      onEdited(edited);
+      setEditingId(null);
+    } catch (error) {
+      console.error(error);
+      alert("서버에 연결할 수 없습니다. 네트워크를 확인해 주세요.");
+    }
+  }
+
   async function handleMove(id: number, nextStatus: string) {
     try {
       const res = await fetch(`/api/tasks/${id}/status`, {
@@ -75,11 +113,38 @@ export default function TaskColumn({
         {tasks.map((task) => (
           <li
             key={task.id}
-            draggable
+            draggable={editingId !== task.id}
             onDragStart={(e) => handleDragStart(e, task.id)}
             className="cursor-grab rounded-md bg-white p-3 shadow-sm"
           >
-            <p>{task.title}</p>
+            {editingId === task.id ? (
+              <form
+                onSubmit={(e) => handleEdit(e, task.id)}
+                className="flex gap-1"
+              >
+                <input
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  autoFocus
+                  className="min-w-0 flex-1 rounded border border-zinc-400 px-2 py-1"
+                />
+                <button
+                  type="submit"
+                  className="rounded bg-zinc-900 px-2 py-1 text-xs text-white"
+                >
+                  저장
+                </button>
+                <button
+                  type="button"
+                  onClick={cancelEdit}
+                  className="rounded bg-zinc-200 px-2 py-1 text-xs"
+                >
+                  취소
+                </button>
+              </form>
+            ) : (
+              <p>{task.title}</p>
+            )}
             <div className="mt-2 flex gap-1">
               {STATUSES.filter((s) => s !== task.status).map((s) => (
                 <button
@@ -91,8 +156,14 @@ export default function TaskColumn({
                 </button>
               ))}
               <button
+                onClick={() => startEdit(task)}
+                className="ml-auto rounded bg-zinc-200 px-2 py-1 text-xs"
+              >
+                수정
+              </button>
+              <button
                 onClick={() => handleDelete(task.id, task.title)}
-                className="ml-auto rounded bg-red-100 px-2 py-1 text-xs text-red-700"
+                className="rounded bg-red-100 px-2 py-1 text-xs text-red-700"
               >
                 삭제
               </button>

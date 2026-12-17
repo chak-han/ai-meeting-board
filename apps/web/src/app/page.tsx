@@ -23,14 +23,16 @@ export default function Home() {
   function handleCreated(task: Task) {
     queryClient.setQueryData<Task[]>(["tasks"], (prev = []) => [...prev, task]);
   }
-  function handleMoved(moved: Task) {
-    queryClient.setQueryData<Task[]>(["tasks"], (prev = []) =>
-      prev.map((task) => (task.id === moved.id ? moved : task)),
-    );
-  }
+
   function handleDeleted(id: number) {
     queryClient.setQueryData<Task[]>(["tasks"], (prev = []) =>
       prev.filter((task) => task.id !== id),
+    );
+  }
+
+  function handleUpdated(updated: Task) {
+    queryClient.setQueryData<Task[]>(["tasks"], (prev = []) =>
+      prev.map((task) => (task.id === updated.id ? updated : task)),
     );
   }
 
@@ -51,8 +53,9 @@ export default function Home() {
             key={status}
             status={status}
             tasks={data.filter((task) => task.status === status)}
-            onMoved={handleMoved}
+            onMoved={handleUpdated}
             onDeleted={handleDeleted}
+            onEdited={handleUpdated}
           />
         ))}
       </div>
