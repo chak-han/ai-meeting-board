@@ -1,5 +1,7 @@
 import { Task } from "@/types/task";
 import { SubmitEvent, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 type TaskCreateFormProps = {
   onCreated: (task: Task) => void;
@@ -33,19 +35,13 @@ export default function TaskCreateForm({ onCreated }: TaskCreateFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-6 flex gap-2">
-      <input
+    <form onSubmit={handleSubmit} className="mt-6 flex max-w-md gap-2">
+      <Input
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         placeholder="새 카드 추가"
-        className="w-80 rounded-md border border-zinc-800 px-3 py-2"
       />
-      <button
-        type="submit"
-        className="rounded-md bg-zinc-900 px-4 py-2 text-white"
-      >
-        추가
-      </button>
+      <Button type="submit">추가</Button>
     </form>
   );
 }

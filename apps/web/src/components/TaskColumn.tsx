@@ -1,3 +1,7 @@
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { STATUSES, type Task } from "@/types/task";
 import { SubmitEvent, useState, type DragEvent } from "react";
 
@@ -104,70 +108,76 @@ export default function TaskColumn({
     <section
       onDragOver={handleDragOver}
       onDrop={handleDrop}
-      className="rounded-md bg-zinc-100 p-4 text-zinc-900"
+      className="flex flex-col gap-3 rounded-xl bg-muted p-3"
     >
-      <h2 className="font-semibold">
-        {status} ({tasks.length})
+      <h2 className="flex items-center gap-2 px-1 text-sm font-semibold">
+        {status}
+        <Badge variant="outline" className="bg-background">
+          {tasks.length}
+        </Badge>
       </h2>
-      <ul className="mt-2 space-y-2">
+      <ul className="flex flex-col gap-2">
         {tasks.map((task) => (
           <li
             key={task.id}
             draggable={editingId !== task.id}
             onDragStart={(e) => handleDragStart(e, task.id)}
-            className="cursor-grab rounded-md bg-white p-3 shadow-sm"
+            className="cursor-grab active:cursor-grabbing"
           >
-            {editingId === task.id ? (
-              <form
-                onSubmit={(e) => handleEdit(e, task.id)}
-                className="flex gap-1"
-              >
-                <input
-                  value={draft}
-                  onChange={(e) => setDraft(e.target.value)}
-                  autoFocus
-                  className="min-w-0 flex-1 rounded border border-zinc-400 px-2 py-1"
-                />
-                <button
-                  type="submit"
-                  className="rounded bg-zinc-900 px-2 py-1 text-xs text-white"
+            <Card size="sm" className="gap-2 px-3">
+              {editingId === task.id ? (
+                <form
+                  onSubmit={(e) => handleEdit(e, task.id)}
+                  className="flex gap-1"
                 >
-                  저장
-                </button>
-                <button
-                  type="button"
-                  onClick={cancelEdit}
-                  className="rounded bg-zinc-200 px-2 py-1 text-xs"
+                  <Input
+                    value={draft}
+                    onChange={(e) => setDraft(e.target.value)}
+                    autoFocus
+                  />
+                  <Button type="submit" size="sm">
+                    저장
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={cancelEdit}
+                  >
+                    취소
+                  </Button>
+                </form>
+              ) : (
+                <p className="font-medium">{task.title}</p>
+              )}
+              <div className="flex flex-wrap items-center gap-1">
+                {STATUSES.filter((s) => s !== task.status).map((s) => (
+                  <Button
+                    key={s}
+                    variant="outline"
+                    size="xs"
+                    onClick={() => handleMove(task.id, s)}
+                  >
+                    → {s}
+                  </Button>
+                ))}
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  onClick={() => startEdit(task)}
+                  className="ml-auto"
                 >
-                  취소
-                </button>
-              </form>
-            ) : (
-              <p>{task.title}</p>
-            )}
-            <div className="mt-2 flex gap-1">
-              {STATUSES.filter((s) => s !== task.status).map((s) => (
-                <button
-                  key={s}
-                  onClick={() => handleMove(task.id, s)}
-                  className="rounded bg-zinc-200 px-2 py-1 text-xs"
+                  수정
+                </Button>
+                <Button
+                  variant="destructive"
+                  size="xs"
+                  onClick={() => handleDelete(task.id, task.title)}
                 >
-                  → {s}
-                </button>
-              ))}
-              <button
-                onClick={() => startEdit(task)}
-                className="ml-auto rounded bg-zinc-200 px-2 py-1 text-xs"
-              >
-                수정
-              </button>
-              <button
-                onClick={() => handleDelete(task.id, task.title)}
-                className="rounded bg-red-100 px-2 py-1 text-xs text-red-700"
-              >
-                삭제
-              </button>
-            </div>
+                  삭제
+                </Button>
+              </div>
+            </Card>
           </li>
         ))}
       </ul>
