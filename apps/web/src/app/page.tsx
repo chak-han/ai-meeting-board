@@ -37,17 +37,17 @@ export default function Home() {
   }
 
   if (isPending) {
-    return <main className="p-8">불러오는 중...</main>;
+    return <main className="p-8 text-muted-foreground">불러오는 중...</main>;
   }
   if (isError) {
-    return <main className="p-8">{error.message}</main>;
+    return <main className="p-8 text-destructive">{error.message}</main>;
   }
 
   return (
-    <main className="p-8">
-      <h1 className="text-2xl font-bold">칸반 보드</h1>
+    <main className="mx-auto max-w-6xl p-8">
+      <h1 className="text-2xl font-bold tracking-tight">칸반 보드</h1>
       <TaskCreateForm onCreated={handleCreated} />
-      <div className="mt-6 grid grid-cols-3 gap-4">
+      <div className="mt-6 grid items-start gap-4 md:grid-cols-3">
         {STATUSES.map((status) => (
           <TaskColumn
             key={status}
