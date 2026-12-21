@@ -42,9 +42,9 @@ public class TaskController {
         taskService.delete(id);
     }
 
-    @PostMapping("/api/tasks")
+    @PostMapping("/api/boards/{boardId}/tasks")
     @ResponseStatus(HttpStatus.CREATED)
-    public TaskResponse create(@Valid @RequestBody TaskCreateRequest request) {
-        return taskService.create(request);
+    public TaskResponse create(@PathVariable Long boardId, @Valid @RequestBody TaskCreateRequest request) {
+        return taskService.create(boardId,request);
     }
 }

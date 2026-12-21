@@ -1,5 +1,7 @@
 package com.aimeetingboard.api.task;
 
+import com.aimeetingboard.api.board.Board;
+import com.aimeetingboard.api.board.BoardRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -11,9 +13,11 @@ import java.util.List;
 @Service
 public class TaskService {
     private final TaskRepository taskRepository;
+    private final BoardRepository boardRepository;
 
-    public TaskService(TaskRepository taskRepository) {
+    public TaskService(TaskRepository taskRepository, BoardRepository boardRepository) {
         this.taskRepository = taskRepository;
+        this.boardRepository = boardRepository;
     }
     public List<TaskResponse> findAll() {
         List<TaskResponse> responses = new ArrayList<>();
@@ -48,8 +52,11 @@ public class TaskService {
         taskRepository.delete(task);
     }
     @Transactional
-    public TaskResponse create(TaskCreateRequest request) {
-        Task task = taskRepository.save(new Task(request.title(), "TODO"));
+    public TaskResponse create(Long boardId, TaskCreateRequest request) {
+        Board board = boardRepository
+                .findById(boardId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "보드를 찾을 수 없습니다. id= " + boardId));
+        Task task = taskRepository.save(new Task(request.title(), "TODO", board));
         return task.toResponse();
     }
 
