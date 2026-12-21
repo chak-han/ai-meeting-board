@@ -4,34 +4,39 @@ import TaskColumn from "@/components/TaskColumn";
 import TaskCreateForm from "@/components/TaskCreateForm";
 import { type Task, STATUSES } from "@/types/task";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useParams } from "next/navigation";
 
-async function fetchTasks(): Promise<Task[]> {
-  const res = await fetch("/api/boards/1/tasks");
+async function fetchTasks(boardId: string): Promise<Task[]> {
+  const res = await fetch(`/api/boards/${boardId}/tasks`);
   if (!res.ok) {
     throw new Error(`카드 목록을 불러오지 못했습니다. (${res.status})`);
   }
   return res.json();
 }
 
-export default function Home() {
+export default function BoardPage() {
+  const { boardId } = useParams<{ boardId: string }>();
   const queryClient = useQueryClient();
   const { data, isPending, isError, error } = useQuery({
-    queryKey: ["tasks"],
-    queryFn: fetchTasks,
+    queryKey: ["tasks", boardId],
+    queryFn: () => fetchTasks(boardId),
   });
 
   function handleCreated(task: Task) {
-    queryClient.setQueryData<Task[]>(["tasks"], (prev = []) => [...prev, task]);
+    queryClient.setQueryData<Task[]>(["tasks", boardId], (prev = []) => [
+      ...prev,
+      task,
+    ]);
   }
 
   function handleDeleted(id: number) {
-    queryClient.setQueryData<Task[]>(["tasks"], (prev = []) =>
+    queryClient.setQueryData<Task[]>(["tasks", boardId], (prev = []) =>
       prev.filter((task) => task.id !== id),
     );
   }
 
   function handleUpdated(updated: Task) {
-    queryClient.setQueryData<Task[]>(["tasks"], (prev = []) =>
+    queryClient.setQueryData<Task[]>(["tasks", boardId], (prev = []) =>
       prev.map((task) => (task.id === updated.id ? updated : task)),
     );
   }
@@ -46,7 +51,7 @@ export default function Home() {
   return (
     <main className="mx-auto max-w-6xl p-8">
       <h1 className="text-2xl font-bold tracking-tight">칸반 보드</h1>
-      <TaskCreateForm onCreated={handleCreated} />
+      <TaskCreateForm boardId={boardId} onCreated={handleCreated} />
       <div className="mt-6 grid items-start gap-4 md:grid-cols-3">
         {STATUSES.map((status) => (
           <TaskColumn
