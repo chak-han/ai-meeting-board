@@ -16,9 +16,9 @@ public class TaskController {
         this.taskService = taskService;
     }
 
-    @GetMapping("/api/tasks")
-    public List<TaskResponse> findAll(){
-        return taskService.findAll();
+    @GetMapping("/api/boards/{boardId}/tasks")
+    public List<TaskResponse> findAllByBoard(@PathVariable Long boardId) {
+        return taskService.findAllByBoard(boardId);
     }
 
     @GetMapping("/api/tasks/{id}")

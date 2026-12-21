@@ -6,7 +6,7 @@ import { type Task, STATUSES } from "@/types/task";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 async function fetchTasks(): Promise<Task[]> {
-  const res = await fetch("/api/tasks");
+  const res = await fetch("/api/boards/1/tasks");
   if (!res.ok) {
     throw new Error(`카드 목록을 불러오지 못했습니다. (${res.status})`);
   }
