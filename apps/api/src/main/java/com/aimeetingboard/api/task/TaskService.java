@@ -19,9 +19,10 @@ public class TaskService {
         this.taskRepository = taskRepository;
         this.boardRepository = boardRepository;
     }
-    public List<TaskResponse> findAll() {
+    public List<TaskResponse> findAllByBoard(Long boardId) {
+        findBoardOrThrow(boardId);
         List<TaskResponse> responses = new ArrayList<>();
-        for(Task task : taskRepository.findAllByOrderByIdAsc()){
+        for (Task task: taskRepository.findAllByBoardIdOrderByIdAsc(boardId)) {
             responses.add(task.toResponse());
         }
         return responses;
@@ -53,9 +54,7 @@ public class TaskService {
     }
     @Transactional
     public TaskResponse create(Long boardId, TaskCreateRequest request) {
-        Board board = boardRepository
-                .findById(boardId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "보드를 찾을 수 없습니다. id= " + boardId));
+        Board board = findBoardOrThrow(boardId);
         Task task = taskRepository.save(new Task(request.title(), "TODO", board));
         return task.toResponse();
     }
@@ -64,5 +63,11 @@ public class TaskService {
         return taskRepository
                 .findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "카드를 찾을 수 없습니다. id=" + id));
+    }
+
+    private Board findBoardOrThrow(Long boardId) {
+        return boardRepository
+                .findById(boardId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "보드를 찾을 수 없습니다. id= " + boardId));
     }
 }
