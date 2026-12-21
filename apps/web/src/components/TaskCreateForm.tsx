@@ -16,7 +16,7 @@ export default function TaskCreateForm({ onCreated }: TaskCreateFormProps) {
       return;
     }
     try {
-      const res = await fetch("/api/tasks", {
+      const res = await fetch("/api/boards/1/tasks", {
         method: "POST",
         headers: { "Content-type": "application/json" },
         body: JSON.stringify({ title }),

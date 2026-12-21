@@ -1,10 +1,8 @@
 package com.aimeetingboard.api.task;
 
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import com.aimeetingboard.api.board.Board;
+import jakarta.persistence.*;
 
 @Entity
 public class Task {
@@ -14,9 +12,14 @@ public class Task {
     private String title;
     private String status;
 
-    public Task(String title, String status) {
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "board_id")
+    private Board board;
+
+    public Task(String title, String status, Board board) {
         this.title = title;
         this.status = status;
+        this.board = board;
     }
 
     protected Task() {
