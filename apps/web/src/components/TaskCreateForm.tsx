@@ -5,9 +5,13 @@ import { Input } from "@/components/ui/input";
 
 type TaskCreateFormProps = {
   onCreated: (task: Task) => void;
+  boardId: string;
 };
 
-export default function TaskCreateForm({ onCreated }: TaskCreateFormProps) {
+export default function TaskCreateForm({
+  onCreated,
+  boardId,
+}: TaskCreateFormProps) {
   const [title, setTitle] = useState("");
 
   async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
@@ -16,7 +20,7 @@ export default function TaskCreateForm({ onCreated }: TaskCreateFormProps) {
       return;
     }
     try {
-      const res = await fetch("/api/boards/1/tasks", {
+      const res = await fetch(`/api/boards/${boardId}/tasks`, {
         method: "POST",
         headers: { "Content-type": "application/json" },
         body: JSON.stringify({ title }),

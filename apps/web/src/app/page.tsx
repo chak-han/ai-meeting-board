@@ -1,39 +1,30 @@
 "use client";
 
-import TaskColumn from "@/components/TaskColumn";
-import TaskCreateForm from "@/components/TaskCreateForm";
-import { type Task, STATUSES } from "@/types/task";
+import { Board } from "@/types/board";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
+import BoardCreateForm from "@/components/BoardCreateForm";
 
-async function fetchTasks(): Promise<Task[]> {
-  const res = await fetch("/api/boards/1/tasks");
+async function fetchBoards(): Promise<Board[]> {
+  const res = await fetch("/api/boards");
   if (!res.ok) {
-    throw new Error(`카드 목록을 불러오지 못했습니다. (${res.status})`);
+    throw new Error(`보드 목록을 불러오지 못했습니다. (${res.status})`);
   }
   return res.json();
 }
 
-export default function Home() {
+export default function HomePage() {
   const queryClient = useQueryClient();
   const { data, isPending, isError, error } = useQuery({
-    queryKey: ["tasks"],
-    queryFn: fetchTasks,
+    queryKey: ["boards"],
+    queryFn: fetchBoards,
   });
 
-  function handleCreated(task: Task) {
-    queryClient.setQueryData<Task[]>(["tasks"], (prev = []) => [...prev, task]);
-  }
-
-  function handleDeleted(id: number) {
-    queryClient.setQueryData<Task[]>(["tasks"], (prev = []) =>
-      prev.filter((task) => task.id !== id),
-    );
-  }
-
-  function handleUpdated(updated: Task) {
-    queryClient.setQueryData<Task[]>(["tasks"], (prev = []) =>
-      prev.map((task) => (task.id === updated.id ? updated : task)),
-    );
+  function handleCreated(board: Board) {
+    queryClient.setQueryData<Board[]>(["boards"], (prev = []) => [
+      ...prev,
+      board,
+    ]);
   }
 
   if (isPending) {
@@ -44,21 +35,21 @@ export default function Home() {
   }
 
   return (
-    <main className="mx-auto max-w-6xl p-8">
-      <h1 className="text-2xl font-bold tracking-tight">칸반 보드</h1>
-      <TaskCreateForm onCreated={handleCreated} />
-      <div className="mt-6 grid items-start gap-4 md:grid-cols-3">
-        {STATUSES.map((status) => (
-          <TaskColumn
-            key={status}
-            status={status}
-            tasks={data.filter((task) => task.status === status)}
-            onMoved={handleUpdated}
-            onDeleted={handleDeleted}
-            onEdited={handleUpdated}
-          />
+    <main className="mx-auto max-w-3xl p-8">
+      <h1 className="text-2xl font-bold tracking-tight">내 보드</h1>
+      <BoardCreateForm onCreated={handleCreated} />
+      <ul className="mt-6 space-y-2">
+        {data.map((board) => (
+          <li key={board.id}>
+            <Link
+              href={`/boards/${board.id}`}
+              className="block rounded-lg border p-4 hover:bg-muted"
+            >
+              {board.name}
+            </Link>
+          </li>
         ))}
-      </div>
+      </ul>
     </main>
   );
 }
