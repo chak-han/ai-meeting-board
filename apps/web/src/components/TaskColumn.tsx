@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { STATUSES, type Task } from "@/types/task";
 import { SubmitEvent, useState, type DragEvent } from "react";
+import { getCsrfToken } from "@/lib/csrf";
 
 type TaskColumnProps = {
   status: string;
@@ -40,7 +41,10 @@ export default function TaskColumn({
     try {
       const res = await fetch(`/api/tasks/${id}`, {
         method: "PATCH",
-        headers: { "Content-type": "application/json" },
+        headers: {
+          "Content-type": "application/json",
+          "X-XSRF-TOKEN": getCsrfToken(),
+        },
         body: JSON.stringify({ title: draft }),
       });
       if (!res.ok) {
@@ -60,7 +64,10 @@ export default function TaskColumn({
     try {
       const res = await fetch(`/api/tasks/${id}/status`, {
         method: "PATCH",
-        headers: { "Content-type": "application/json" },
+        headers: {
+          "Content-type": "application/json",
+          "X-XSRF-TOKEN": getCsrfToken(),
+        },
         body: JSON.stringify({ status: nextStatus }),
       });
       if (!res.ok) {
@@ -80,7 +87,10 @@ export default function TaskColumn({
       return;
     }
     try {
-      const res = await fetch(`/api/tasks/${id}`, { method: "DELETE" });
+      const res = await fetch(`/api/tasks/${id}`, {
+        method: "DELETE",
+        headers: { "X-XSRF-TOKEN": getCsrfToken() },
+      });
       if (!res.ok) {
         alert(`카드를 삭제하지 못했습니다. (${res.status})`);
         return;

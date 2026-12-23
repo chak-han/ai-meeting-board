@@ -2,6 +2,7 @@ import { Task } from "@/types/task";
 import { SubmitEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { getCsrfToken } from "@/lib/csrf";
 
 type TaskCreateFormProps = {
   onCreated: (task: Task) => void;
@@ -22,7 +23,10 @@ export default function TaskCreateForm({
     try {
       const res = await fetch(`/api/boards/${boardId}/tasks`, {
         method: "POST",
-        headers: { "Content-type": "application/json" },
+        headers: {
+          "Content-type": "application/json",
+          "X-XSRF-TOKEN": getCsrfToken(),
+        },
         body: JSON.stringify({ title }),
       });
       if (!res.ok) {

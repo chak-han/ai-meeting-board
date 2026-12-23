@@ -2,6 +2,7 @@ import { Board } from "@/types/board";
 import { SubmitEvent, useState } from "react";
 import { Input } from "./ui/input";
 import { Button } from "./ui/button";
+import { getCsrfToken } from "@/lib/csrf";
 
 type BoardCreateFormProps = {
   onCreated: (board: Board) => void;
@@ -18,7 +19,10 @@ export default function BoardCreateForm({ onCreated }: BoardCreateFormProps) {
     try {
       const res = await fetch("/api/boards", {
         method: "POST",
-        headers: { "Content-type": "application/json" },
+        headers: {
+          "Content-type": "application/json",
+          "X-XSRF-TOKEN": getCsrfToken(),
+        },
         body: JSON.stringify({ name }),
       });
       if (!res.ok) {

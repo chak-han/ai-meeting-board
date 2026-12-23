@@ -18,6 +18,7 @@ public class SecurityConfig {
                         .authenticated()
                         .anyRequest()
                         .permitAll())
+                .csrf(csrf -> csrf.spa())
                 .oauth2Login(login -> login.defaultSuccessUrl("/", true))
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)));
         return http.build();
