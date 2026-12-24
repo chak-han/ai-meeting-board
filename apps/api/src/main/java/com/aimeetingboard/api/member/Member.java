@@ -12,12 +12,14 @@ public class Member {
     private Long id;
     private String name;
     private String role;
+    private Long githubId;
 
     protected Member(){
 
     }
 
-    public Member(String name, String role) {
+    public Member(Long githubId, String name, String role) {
+        this.githubId = githubId;
         this.name = name;
         this.role = role;
     }

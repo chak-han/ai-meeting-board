@@ -11,6 +11,13 @@ import java.util.List;
 public class MemberService {
     private final MemberRepository memberRepository;
 
+    @Transactional
+    public void saveIfNew(Long githubId, String name) {
+        if(memberRepository.findByGithubId(githubId).isEmpty()) {
+            memberRepository.save(new Member(githubId, name, "MEMBER"));
+        }
+    }
+
     public MemberService(MemberRepository memberRepository) {
         this.memberRepository = memberRepository;
     }
@@ -22,9 +29,5 @@ public class MemberService {
         }
         return responses;
     }
-    @Transactional
-    public MemberResponse create(MemberCreateRequest request) {
-        Member member = memberRepository.save(new Member(request.name(), "MEMBER"));
-        return member.toResponse();
-    }
+
 }

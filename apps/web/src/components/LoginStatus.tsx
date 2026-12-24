@@ -1,19 +1,8 @@
 "use client";
 
-import { Me } from "@/types/me";
+import { fetchMe } from "@/lib/me";
 import { useQuery } from "@tanstack/react-query";
 import { buttonVariants } from "./ui/button";
-
-async function fetchMe(): Promise<Me | null> {
-  const res = await fetch("/api/me");
-  if (res.status === 401) {
-    return null;
-  }
-  if (!res.ok) {
-    throw new Error(`내 정보를 불러오지 못했습니다. (${res.status})`);
-  }
-  return res.json();
-}
 
 export default function LoginStatus() {
   const { data, isPending, isError, error } = useQuery({
