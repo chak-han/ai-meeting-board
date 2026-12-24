@@ -1,7 +1,5 @@
 package com.aimeetingboard.api.member;
 
-import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,9 +17,4 @@ public class MemberController {
         return memberService.findAll();
     }
 
-    @PostMapping("/api/members")
-    @ResponseStatus(HttpStatus.CREATED)
-    public MemberResponse create(@Valid @RequestBody MemberCreateRequest request) {
-        return memberService.create(request);
-    }
 }
