@@ -4,6 +4,7 @@ import { Board } from "@/types/board";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import BoardCreateForm from "@/components/BoardCreateForm";
+import { fetchMe } from "@/lib/me";
 
 async function fetchBoards(): Promise<Board[]> {
   const res = await fetch("/api/boards");
@@ -15,9 +16,11 @@ async function fetchBoards(): Promise<Board[]> {
 
 export default function HomePage() {
   const queryClient = useQueryClient();
+  const meQuery = useQuery({ queryKey: ["me"], queryFn: fetchMe });
   const { data, isPending, isError, error } = useQuery({
     queryKey: ["boards"],
     queryFn: fetchBoards,
+    enabled: !!meQuery.data,
   });
 
   function handleCreated(board: Board) {
@@ -25,6 +28,22 @@ export default function HomePage() {
       ...prev,
       board,
     ]);
+  }
+
+  if (meQuery.isError) {
+    return (
+      <main className="p-8 text-destructive">{meQuery.error.message}</main>
+    );
+  }
+  if (meQuery.data === null) {
+    return (
+      <main className="mx-auto max-w-3xl p-8">
+        <h1 className="text-2xl font-bold tracking-tight">AI 회의 보드</h1>
+        <p className="mt-2 text-muted-foreground">
+          로그인하면 내 보드를 볼 수 있어요.
+        </p>
+      </main>
+    );
   }
 
   if (isPending) {
