@@ -5,6 +5,7 @@ import TaskCreateForm from "@/components/TaskCreateForm";
 import { type Task, STATUSES } from "@/types/task";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
+import { fetchMe } from "@/lib/me";
 
 async function fetchTasks(boardId: string): Promise<Task[]> {
   const res = await fetch(`/api/boards/${boardId}/tasks`);
@@ -17,9 +18,11 @@ async function fetchTasks(boardId: string): Promise<Task[]> {
 export default function BoardPage() {
   const { boardId } = useParams<{ boardId: string }>();
   const queryClient = useQueryClient();
+  const meQuery = useQuery({ queryKey: ["me"], queryFn: fetchMe });
   const { data, isPending, isError, error } = useQuery({
     queryKey: ["tasks", boardId],
     queryFn: () => fetchTasks(boardId),
+    enabled: !!meQuery.data,
   });
 
   function handleCreated(task: Task) {
@@ -38,6 +41,22 @@ export default function BoardPage() {
   function handleUpdated(updated: Task) {
     queryClient.setQueryData<Task[]>(["tasks", boardId], (prev = []) =>
       prev.map((task) => (task.id === updated.id ? updated : task)),
+    );
+  }
+
+  if (meQuery.isError) {
+    return (
+      <main className="p-8 text-destructive">{meQuery.error.message}</main>
+    );
+  }
+  if (meQuery.data === null) {
+    return (
+      <main className="mx-auto max-w-6xl p-8">
+        <h1 className="text-2xl font-bold tracking-tight">칸반 보드</h1>
+        <p className="mt-2 text-muted-foreground">
+          로그인하면 이 보드를 볼 수 있어요.
+        </p>
+      </main>
     );
   }
 
