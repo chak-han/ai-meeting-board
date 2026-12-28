@@ -24,10 +24,11 @@ public class BoardService {
         this.memberRepository = memberRepository;
     }
 
-    public List<BoardResponse> findAll() {
+    public List<BoardResponse> findAll(Long githubId) {
+        Member member = findMemberOrThrow(githubId);
         List<BoardResponse> responses = new ArrayList<>();
-        for(Board board: boardRepository.findAllByOrderByIdAsc()) {
-            responses.add(board.toResponse());
+        for(BoardMember boardMember: boardMemberRepository.findAllByMemberOrderByBoardIdAsc(member)) {
+            responses.add(boardMember.getBoard().toResponse());
         }
         return responses;
     }

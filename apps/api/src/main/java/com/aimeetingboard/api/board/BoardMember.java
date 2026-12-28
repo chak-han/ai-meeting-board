@@ -27,4 +27,8 @@ public class BoardMember {
         this.member = member;
         this.role = role;
     }
+
+    public Board getBoard() {
+        return board;
+    }
 }

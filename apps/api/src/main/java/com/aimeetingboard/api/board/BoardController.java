@@ -17,8 +17,9 @@ public class BoardController {
     }
 
     @GetMapping("/api/boards")
-    public List<BoardResponse> findAll() {
-        return boardService.findAll();
+    public List<BoardResponse> findAll(@AuthenticationPrincipal OAuth2User user) {
+        Number githubId = user.getAttribute("id");
+        return boardService.findAll(githubId.longValue());
     }
 
     @PostMapping("/api/boards")
