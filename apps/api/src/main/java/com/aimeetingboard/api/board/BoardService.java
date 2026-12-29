@@ -27,7 +27,7 @@ public class BoardService {
     public List<BoardResponse> findAll(Long githubId) {
         Member member = findMemberOrThrow(githubId);
         List<BoardResponse> responses = new ArrayList<>();
-        for(BoardMember boardMember: boardMemberRepository.findAllByMemberOrderByBoardIdAsc(member)) {
+        for(BoardMember boardMember: boardMemberRepository.findAllWithBoard(member)) {
             responses.add(boardMember.getBoard().toResponse());
         }
         return responses;
