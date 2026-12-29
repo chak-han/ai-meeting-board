@@ -10,4 +10,6 @@ public interface BoardMemberRepository extends JpaRepository<BoardMember, Long> 
     @Query("select bm from BoardMember bm join fetch bm.board where bm.member = :member order by bm.board.id ")
     List<BoardMember> findAllWithBoard(Member member);
 
+    boolean existsByMemberGithubIdAndBoardId(Long githubId, Long boardId);
+
 }

@@ -29,6 +29,9 @@ public class Task {
     public Long getId() {
         return id;
     }
+    public Board getBoard() {
+        return board;
+    }
 
     public void changeTitle(String newTitle){
         title = newTitle;
