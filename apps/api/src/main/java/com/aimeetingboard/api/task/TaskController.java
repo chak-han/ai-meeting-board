@@ -4,6 +4,8 @@ package com.aimeetingboard.api.task;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,34 +19,49 @@ public class TaskController {
     }
 
     @GetMapping("/api/boards/{boardId}/tasks")
-    public List<TaskResponse> findAllByBoard(@PathVariable Long boardId) {
-        return taskService.findAllByBoard(boardId);
+    public List<TaskResponse> findAllByBoard(@AuthenticationPrincipal OAuth2User user,
+                                             @PathVariable Long boardId) {
+        Number githubId = user.getAttribute("id");
+        return taskService.findAllByBoard(githubId.longValue(), boardId);
     }
 
     @GetMapping("/api/tasks/{id}")
-    public TaskResponse findById(@PathVariable Long id){
-        return taskService.findById(id);
+    public TaskResponse findById(@AuthenticationPrincipal OAuth2User user,
+                                 @PathVariable Long id){
+        Number githubId = user.getAttribute("id");
+        return taskService.findById(githubId.longValue(), id);
     }
 
     @PatchMapping("/api/tasks/{id}")
-    public TaskResponse update(@PathVariable Long id, @Valid @RequestBody TaskUpdateRequest request){
-        return taskService.update(id, request);
+    public TaskResponse update(@AuthenticationPrincipal OAuth2User user,
+                               @PathVariable Long id,
+                               @Valid @RequestBody TaskUpdateRequest request){
+        Number githubId = user.getAttribute("id");
+        return taskService.update(githubId.longValue(), id, request);
     }
 
     @PatchMapping("/api/tasks/{id}/status")
-    public TaskResponse move(@PathVariable Long id, @Valid @RequestBody TaskMoveRequest request){
-        return taskService.move(id, request);
+    public TaskResponse move(@AuthenticationPrincipal OAuth2User user,
+                             @PathVariable Long id,
+                             @Valid @RequestBody TaskMoveRequest request){
+        Number githubId = user.getAttribute("id");
+        return taskService.move(githubId.longValue(), id, request);
     }
 
     @DeleteMapping("/api/tasks/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteById(@PathVariable Long id){
-        taskService.delete(id);
+    public void deleteById(@AuthenticationPrincipal OAuth2User user,
+                           @PathVariable Long id){
+        Number githubId = user.getAttribute("id");
+        taskService.delete(githubId.longValue(), id);
     }
 
     @PostMapping("/api/boards/{boardId}/tasks")
     @ResponseStatus(HttpStatus.CREATED)
-    public TaskResponse create(@PathVariable Long boardId, @Valid @RequestBody TaskCreateRequest request) {
-        return taskService.create(boardId,request);
+    public TaskResponse create(@AuthenticationPrincipal OAuth2User user,
+                               @PathVariable Long boardId,
+                               @Valid @RequestBody TaskCreateRequest request) {
+        Number githubId = user.getAttribute("id");
+        return taskService.create(githubId.longValue(), boardId,request);
     }
 }

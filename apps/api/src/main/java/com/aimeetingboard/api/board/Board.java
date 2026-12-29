@@ -21,6 +21,10 @@ public class Board {
         this.name = name;
     }
 
+    public Long getId() {
+        return id;
+    }
+
     public BoardResponse toResponse() {
         return new BoardResponse(id, name);
     }

@@ -6,9 +6,13 @@ import { type Task, STATUSES } from "@/types/task";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
 import { fetchMe } from "@/lib/me";
+import Link from "next/link";
 
-async function fetchTasks(boardId: string): Promise<Task[]> {
+async function fetchTasks(boardId: string): Promise<Task[] | null> {
   const res = await fetch(`/api/boards/${boardId}/tasks`);
+  if (res.status === 403) {
+    return null;
+  }
   if (!res.ok) {
     throw new Error(`카드 목록을 불러오지 못했습니다. (${res.status})`);
   }
@@ -65,6 +69,18 @@ export default function BoardPage() {
   }
   if (isError) {
     return <main className="p-8 text-destructive">{error.message}</main>;
+  }
+
+  if (data === null) {
+    return (
+      <main className="mx-auto max-w-6xl p-8">
+        <h1 className="text-2xl font-bold tracking-tight">칸반 보드</h1>
+        <p className="mt-2 text-muted-foreground">이 보드의 멤버가 아니에요.</p>
+        <Link href="/" className="mt-4 inline-block underline">
+          내 보드 목록으로
+        </Link>
+      </main>
+    );
   }
 
   return (
