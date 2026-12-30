@@ -1,5 +1,6 @@
 package com.aimeetingboard.api.invitation;
 
+import com.aimeetingboard.api.board.BoardResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.user.OAuth2User;
@@ -22,5 +23,12 @@ public class InvitationController {
                                      @PathVariable Long boardId) {
         Number githubId = user.getAttribute("id");
         return invitationService.create(githubId.longValue(), boardId);
+    }
+
+    @PostMapping("/api/invitations/{token}/accept")
+    public BoardResponse accept(@AuthenticationPrincipal OAuth2User user,
+                                @PathVariable String token) {
+        Number githubId = user.getAttribute("id");
+        return invitationService.accept(githubId.longValue(), token);
     }
 }

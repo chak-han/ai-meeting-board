@@ -26,6 +26,12 @@ public class Invitation {
         this.token = token;
         this.expiresAt = expiresAt;
     }
+    public Board getBoard() {
+        return board;
+    }
+    public Instant getExpiresAt() {
+        return expiresAt;
+    }
 
     public InvitationResponse toResponse() {
         return new InvitationResponse(token, expiresAt);
