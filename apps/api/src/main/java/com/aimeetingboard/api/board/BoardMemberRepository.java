@@ -11,5 +11,6 @@ public interface BoardMemberRepository extends JpaRepository<BoardMember, Long> 
     List<BoardMember> findAllWithBoard(Member member);
 
     boolean existsByMemberGithubIdAndBoardId(Long githubId, Long boardId);
+    boolean existsByMemberGithubIdAndBoardIdAndRole(Long githubId, Long boardId, String role);
 
 }
