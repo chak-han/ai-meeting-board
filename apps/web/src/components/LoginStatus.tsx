@@ -4,13 +4,32 @@ import { fetchMe } from "@/lib/me";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button, buttonVariants } from "./ui/button";
 import { getCsrfToken } from "@/lib/csrf";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 
 export default function LoginStatus() {
   const queryClient = useQueryClient();
+  const router = useRouter();
   const { data, isPending, isError, error } = useQuery({
     queryKey: ["me"],
     queryFn: fetchMe,
   });
+
+  useEffect(() => {
+    if (!data) {
+      return;
+    }
+    const returnTo = sessionStorage.getItem("returnTo");
+    if (returnTo === null) {
+      return;
+    }
+    sessionStorage.removeItem("returnTo");
+    router.replace(returnTo);
+  }, [data, router]);
+
+  function handleLoginClick() {
+    sessionStorage.setItem("returnTo", window.location.pathname);
+  }
 
   async function handleLogout() {
     try {
@@ -37,7 +56,11 @@ export default function LoginStatus() {
   }
   if (data === null) {
     return (
-      <a href="/oauth2/authorization/github" className={buttonVariants()}>
+      <a
+        href="/oauth2/authorization/github"
+        className={buttonVariants()}
+        onClick={handleLoginClick}
+      >
         GitHub로 로그인
       </a>
     );
