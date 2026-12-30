@@ -6,6 +6,7 @@ import { type Task, STATUSES } from "@/types/task";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
 import { fetchMe } from "@/lib/me";
+import InviteButton from "@/components/InviteButton";
 import Link from "next/link";
 
 async function fetchTasks(boardId: string): Promise<Task[] | null> {
@@ -86,6 +87,7 @@ export default function BoardPage() {
   return (
     <main className="mx-auto max-w-6xl p-8">
       <h1 className="text-2xl font-bold tracking-tight">칸반 보드</h1>
+      <InviteButton boardId={boardId} />
       <TaskCreateForm boardId={boardId} onCreated={handleCreated} />
       <div className="mt-6 grid items-start gap-4 md:grid-cols-3">
         {STATUSES.map((status) => (
