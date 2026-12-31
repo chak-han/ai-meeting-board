@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+const apiUrl = process.env.API_URL ?? "http://localhost:8081";
+
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
@@ -16,15 +18,15 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/api/:path*",
-        destination: "http://localhost:8081/api/:path*",
+        destination: `${apiUrl}/api/:path*`,
       },
       {
         source: "/oauth2/:path*",
-        destination: "http://localhost:8081/oauth2/:path*",
+        destination: `${apiUrl}/oauth2/:path*`,
       },
       {
         source: "/login/oauth2/:path*",
-        destination: "http://localhost:8081/login/oauth2/:path*",
+        destination: `${apiUrl}/login/oauth2/:path*`,
       },
     ];
   },
